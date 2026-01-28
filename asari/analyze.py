@@ -41,7 +41,10 @@ def analyze_single_sample(infile,
     EE = ext_Experiment({}, parameters)
     EE.load_annotation_db()
     mass_accuracy_ratio = EE.KCD.evaluate_mass_accuracy_ratio(mz_landmarks, mode, mz_tolerance_ppm=10)
-    print("  Mass accuracy is estimated as %2.1f ppm." %(mass_accuracy_ratio*1000000))
+    if mass_accuracy_ratio is None:
+        print("  Mass accuracy could not be estimated (no database matches).")
+    else:
+        print("  Mass accuracy is estimated as %2.1f ppm." %(mass_accuracy_ratio*1000000))
     print("\n")
 
 def get_file_masstrack_stats(infile, parameters, return_sample=False):

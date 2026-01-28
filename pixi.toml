@@ -1,0 +1,37 @@
+[workspace]
+authors = ["Kostas Vilkelis <kostasvilkelis@gmail.com>"]
+channels = ["conda-forge"]
+name = "asari"
+platforms = ["linux-64"]
+version = "0.1.0"
+
+[tasks]
+lab = { cmd = "jupyter lab", cwd = "notebooks" }
+
+[dependencies]
+python = "3.11.*"
+pip = "*"
+
+[pypi-dependencies]
+"asari-metabolomics" = { path = ".", editable = true }
+metDatamodel = "*"
+mass2chem = "*"
+"khipu-metabolomics" = ">=0.7.0"
+"jms-metabolite-services" = ">=0.5.7"
+pymzml = "*"
+numpy = ">=2.0.0,<2.3"
+scipy = "*"
+statsmodels = "*"
+pyyaml = "*"
+panel = ">=0.13.0"
+holoviews = "*"
+hvplot = "*"
+seaborn = "*"
+matplotlib = "*"
+tqdm = "*"
+json_tricks = "*"
+plotly = "*"
+matchms = "*"
+jupyterlab = "*"
+ipykernel = "*"
+jupytext = "*"

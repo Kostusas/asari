@@ -11,11 +11,14 @@
 ## Conversation Summary
 - Goal: generalize asari to be instrument‑agnostic with ppm as the only user‑visible parameter; focus Stage‑2 first, defer Stage‑5.
 - Agreed to use **time (seconds)** rather than scan counts for continuity thresholds; scan timing exists in test data.
-- Decided to treat noise as the scale for thresholds; compare global noise estimators (quantile/MAD vs temporal vs m/z residuals).
+- Decided to treat noise as the scale for thresholds; compare global noise estimators (quantile/MAD vs temporal).
 - M/z crowding and centroiding differences are out of scope for now to keep the generalization focused.
 - Created a parameter inventory and assessment to locate machine‑sensitive steps and implicit constants.
 - Built an intensity distribution notebook with MAD and quantile summaries for sanity checks.
 - Pixi environment stabilized (Python 3.11 + numpy pin) and `asari analyze` now handles missing DB matches.
+- Built a temporal‑noise prototype notebook (QC data, 1st/2nd order differences, inverse-score weighting, no zero-filling).
+- Added QC visualizations (RT × m/z heatmap + track slices) and sigma vs intensity plot.
+- Observed broad sigma spread vs intensity with possible upward trend (heteroscedastic noise).
 
 ## Progress (checkboxes + timestamps)
 - [x] 2026-01-28: Set up Pixi env + Jupyter task and notebook scaffold.
@@ -23,7 +26,8 @@
 - [x] 2026-01-28: Guarded `asari analyze` when no DB matches.
 - [x] 2026-01-28: Build parameter inventory (docs + code) and tag machine-specific spots.
 - [x] 2026-01-28: Draft Stage‑2 noise model note + intensity distribution notebook (MAD added).
-- [ ] 2026-01-28: Compare global noise estimators (quantile/MAD vs temporal vs m/z residuals).
+- [ ] 2026-01-29: Compare global noise estimators (quantile/MAD vs temporal).
+- [x] 2026-01-29: Prototype temporal noise estimators on QC data and add visualization (heatmap + track slices + sigma vs intensity).
 
 ## Surprises & Discoveries (evidence snippets)
 - Pixi resolve failed due to numba/matchms constraints; fixed by pinning numpy <2.3.
@@ -32,6 +36,7 @@
 - Open issue requests Q-TOF parameter guidance; autoheight may need TOF-aware handling.
 - Noise estimator choice may materially change which tracks survive Stage‑2 filtering.
 - test-data mzML files include scan start times; median MS1 Δt ~0.129 s (≈7.75 Hz).
+- Sigma vs max intensity shows broad spread and a possible upward trend (heteroscedastic noise).
 
 ## Decision Log (decision + rationale + date)
 - 2026-01-28: Use Python 3.11 in Pixi (compatible with dependency set).
@@ -41,17 +46,19 @@
 - 2026-01-28: Focus Stage‑2 on noise‑normalized thresholds; defer Stage‑5 changes.
 - 2026-01-28: Use time‑based continuity (seconds) rather than scan counts for Stage‑2.
 - 2026-01-28: Compare multiple global noise estimators before selecting a default.
+- 2026-01-29: Drop m/z‑domain residuals from Stage‑2 noise comparison; residuals are confounded by chemical structure and instrument‑specific m/z density.
+- 2026-01-29: Prefer first‑order temporal differences for noise (simplicity) and intensity‑based inverse weighting with zero‑max tracks excluded; keep higher‑order options as future work.
 
 ## Artifacts & References
 - `notes/PARAMETER_MAP.md` (parameter → algorithm dependency map)
 - `notes/PARAMETER_ASSESSMENT.md` (stage‑grouped sensitivity assessment)
-- `notes/STAGE2_NOISE_MODEL.md` (math note for global noise estimators)
-- `notes/NOISE_METHODS_COMPARISON.md` (analysis spec and comparison metrics)
+- `notes/NOISE_METHODS_COMPARISON.md` (analysis spec, comparison metrics, and Stage‑2 noise model)
 - `notebooks/intensity_global_distribution.ipynb` (global intensity distribution + MAD)
 - `notebooks/prototyping.py` (Jupytext scratchpad)
+- `notebooks/temporal_noise_qc1.py` (temporal-noise prototype + QC visualizations)
 
 ## Outcomes & Retrospective
-- TBD (planning phase)
+- QC prototype suggests heteroscedastic noise (sigma increases with intensity), which may require an intensity-dependent model.
 
 ## Validation and Acceptance
 - Acceptance criteria (initial):
@@ -62,3 +69,4 @@
 - Validation ideas:
   - Run `asari analyze` and small `process` on at least one QTOF and one Orbitrap dataset.
   - Compare feature counts and RT alignment quality vs current defaults.
+  - Inspect sigma vs intensity trend to decide if a heteroscedastic noise model is needed.
